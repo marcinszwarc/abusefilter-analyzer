@@ -3373,20 +3373,16 @@ class AbuseFilterFunctions {
      * If a single argument is given, it's split by commas and the number of elements is returned
      */
     static async rcount(context, args) {
-        var _a;
         AbuseFilterFunctions.assertArgumentCount(args, [1, 2], 'rcount');
-        if (args[0].isUndefined)
-            return _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value.Undefined;
-        const pattern = args[0].asString().value;
-        if (args.length === 1) {
-            return new _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value(_model_value_ValueDataType_js__WEBPACK_IMPORTED_MODULE_1__.ValueDataType.Integer, pattern.split(',').length);
-        }
-        if (args[1].isUndefined)
-            return _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value.Undefined;
-        const input = args[1].asString().value;
-        const regex = _utils_regex_RegexUtils_js__WEBPACK_IMPORTED_MODULE_3__.RegexUtils.toEcmaRegex(pattern, { g: true, u: true });
-        const matches = input.match(regex);
-        return new _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value(_model_value_ValueDataType_js__WEBPACK_IMPORTED_MODULE_1__.ValueDataType.Integer, (_a = matches === null || matches === void 0 ? void 0 : matches.length) !== null && _a !== void 0 ? _a : 0);
+        return AbuseFilterFunctions.regexCount(args, false);
+    }
+    /**
+     * Returns the number of occurrences of the pattern (case-insensitive) in the second string.
+     * If a single argument is given, it's split by commas and the number of elements is returned
+     */
+    static async ircount(context, args) {
+        AbuseFilterFunctions.assertArgumentCount(args, [1, 2], 'ircount');
+        return AbuseFilterFunctions.regexCount(args, true);
     }
     /**
      * Returns an array of all matches of the pattern in the input string.
@@ -3608,6 +3604,21 @@ class AbuseFilterFunctions {
         await ccnormProvider.initializeIfNeeded();
         return ccnormProvider.ccnorm(s);
     }
+    static regexCount(args, caseInsensitive) {
+        var _a;
+        if (args[0].isUndefined)
+            return _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value.Undefined;
+        const pattern = args[0].asString().value;
+        if (args.length === 1) {
+            return new _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value(_model_value_ValueDataType_js__WEBPACK_IMPORTED_MODULE_1__.ValueDataType.Integer, pattern.split(',').length);
+        }
+        if (args[1].isUndefined)
+            return _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value.Undefined;
+        const input = args[1].asString().value;
+        const regex = _utils_regex_RegexUtils_js__WEBPACK_IMPORTED_MODULE_3__.RegexUtils.toEcmaRegex(pattern, { g: true, u: true, i: caseInsensitive });
+        const matches = input.match(regex);
+        return new _value_Value_js__WEBPACK_IMPORTED_MODULE_0__.Value(_model_value_ValueDataType_js__WEBPACK_IMPORTED_MODULE_1__.ValueDataType.Integer, (_a = matches === null || matches === void 0 ? void 0 : matches.length) !== null && _a !== void 0 ? _a : 0);
+    }
     //! Utility functions for checking the argument count
     /**
      * Ensures that the provided number of arguments matches the expected count.
@@ -3644,6 +3655,7 @@ AbuseFilterFunctions.functions = new Map([
     ['rmwhitespace', AbuseFilterFunctions.rmwhitespace],
     ['count', AbuseFilterFunctions.count],
     ['rcount', AbuseFilterFunctions.rcount],
+    ['ircount', AbuseFilterFunctions.ircount],
     ['get_matches', AbuseFilterFunctions.get_matches],
     ['ip_in_range', AbuseFilterFunctions.ip_in_range],
     ['ip_in_ranges', AbuseFilterFunctions.ip_in_ranges],
