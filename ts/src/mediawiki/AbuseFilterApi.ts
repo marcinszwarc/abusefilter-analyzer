@@ -55,15 +55,15 @@ export class AbuseFilterApi {
         const api = this.getApi();
         
         let remaining = limit;
-        let aflStart = 'now';
-        while (remaining > 0 && aflStart !== undefined) {
+        let aflContinue = undefined;
+        do {
             const apiLimit = Math.min(remaining, 5000); // API limit is 5000
             const response = await api.get({
                 action: 'query',
                 list: 'abuselog',
                 aflfilter: filterId,
                 afllimit: apiLimit,
-                aflstart: aflStart,
+                aflcontinue: aflContinue,
                 aflprop: 'ids|details|timestamp',
                 maxage: 600, // new log entries will appear in the list as the time passess, so cache time shouldn't be too long
                 smaxage: 1800,
@@ -79,8 +79,8 @@ export class AbuseFilterApi {
             }
 
             remaining -= logObjects.length ?? 0;
-            aflStart = response.continue?.aflstart;
-        }
+            aflContinue = response.continue?.aflcontinue;
+        } while (remaining > 0 && aflContinue !== undefined);
     }
 
     private static getApi(): mw.Api {
