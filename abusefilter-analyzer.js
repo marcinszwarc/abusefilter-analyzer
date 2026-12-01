@@ -4997,15 +4997,15 @@ class AbuseFilterApi {
             var _a, _b, _c;
             const api = this.getApi();
             let remaining = limit;
-            let aflStart = 'now';
-            while (remaining > 0 && aflStart !== undefined) {
+            let aflContinue = undefined;
+            do {
                 const apiLimit = Math.min(remaining, 5000); // API limit is 5000
                 const response = yield __await(api.get({
                     action: 'query',
                     list: 'abuselog',
                     aflfilter: filterId,
                     afllimit: apiLimit,
-                    aflstart: aflStart,
+                    aflstart: aflContinue,
                     aflprop: 'ids|details|timestamp',
                     maxage: 600, // new log entries will appear in the list as the time passess, so cache time shouldn't be too long
                     smaxage: 1800,
@@ -5018,8 +5018,8 @@ class AbuseFilterApi {
                     yield yield __await(logObject);
                 }
                 remaining -= (_b = logObjects.length) !== null && _b !== void 0 ? _b : 0;
-                aflStart = (_c = response.continue) === null || _c === void 0 ? void 0 : _c.aflstart;
-            }
+                aflContinue = (_c = response.continue) === null || _c === void 0 ? void 0 : _c.aflcontinue;
+            } while (remaining > 0 && aflContinue !== undefined);
         });
     }
     static getApi() {
