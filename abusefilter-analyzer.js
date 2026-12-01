@@ -5005,7 +5005,7 @@ class AbuseFilterApi {
                     list: 'abuselog',
                     aflfilter: filterId,
                     afllimit: apiLimit,
-                    aflstart: aflContinue,
+                    aflcontinue: aflContinue,
                     aflprop: 'ids|details|timestamp',
                     maxage: 600, // new log entries will appear in the list as the time passess, so cache time shouldn't be too long
                     smaxage: 1800,
