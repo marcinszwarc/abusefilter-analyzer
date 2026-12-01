@@ -32,6 +32,7 @@ export class AbuseFilterFunctions {
         ['rmwhitespace', AbuseFilterFunctions.rmwhitespace],
         ['count', AbuseFilterFunctions.count],
         ['rcount', AbuseFilterFunctions.rcount],
+        ['ircount', AbuseFilterFunctions.ircount],
         ['get_matches', AbuseFilterFunctions.get_matches],
         ['ip_in_range', AbuseFilterFunctions.ip_in_range],
         ['ip_in_ranges', AbuseFilterFunctions.ip_in_ranges],
@@ -257,18 +258,16 @@ export class AbuseFilterFunctions {
      */
     public static async rcount(context: IEvaluationContext, args: IValue[]): Promise<Value<number | null>> {
         AbuseFilterFunctions.assertArgumentCount(args, [1, 2], 'rcount');
-        if (args[0].isUndefined) return Value.Undefined;
+        return AbuseFilterFunctions.regexCount(args, false);
+    }
 
-        const pattern = args[0].asString().value!;
-        if (args.length === 1) {
-            return new Value(ValueDataType.Integer, pattern.split(',').length);
-        }
-
-        if (args[1].isUndefined) return Value.Undefined;
-        const input = args[1].asString().value!;
-        const regex = RegexUtils.toEcmaRegex(pattern, { g: true, u: true });
-        const matches = input.match(regex);
-        return new Value(ValueDataType.Integer, matches?.length ?? 0);
+    /**
+     * Returns the number of occurrences of the pattern (case-insensitive) in the second string.
+     * If a single argument is given, it's split by commas and the number of elements is returned
+     */
+    public static async ircount(context: IEvaluationContext, args: IValue[]): Promise<Value<number | null>> {
+        AbuseFilterFunctions.assertArgumentCount(args, [1, 2], 'ircount');
+        return AbuseFilterFunctions.regexCount(args, true);
     }
 
     /**
@@ -510,6 +509,21 @@ export class AbuseFilterFunctions {
 
         await ccnormProvider.initializeIfNeeded();
         return ccnormProvider.ccnorm(s);
+    }
+
+    private static regexCount(args: IValue[], caseInsensitive: boolean): Value<number | null> {
+        if (args[0].isUndefined) return Value.Undefined;
+
+        const pattern = args[0].asString().value!;
+        if (args.length === 1) {
+            return new Value(ValueDataType.Integer, pattern.split(',').length);
+        }
+
+        if (args[1].isUndefined) return Value.Undefined;
+        const input = args[1].asString().value!;
+        const regex = RegexUtils.toEcmaRegex(pattern, { g: true, u: true, i: caseInsensitive });
+        const matches = input.match(regex);
+        return new Value(ValueDataType.Integer, matches?.length ?? 0);
     }
 
     //! Utility functions for checking the argument count
